@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} - {{ site.site_name }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="{{ url_for('site.index') }}">{{ site.site_name }}</a>
+    <nav aria-label="Main">
+      {% macro link(endpoint, label) %}
+      <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endmacro %}
+      {% if me %}
+        {% if me_is_admin %}{{ link('admin.dashboard', 'Admin') }}{% endif %}
+        {{ link('site.account', 'My account') }}
+        <form action="{{ url_for('site.logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="as-link">Log out</button>
+        </form>
+      {% else %}
+        {{ link('site.login', 'Log in') }}
+        {% if site.registration %}{{ link('site.register', 'Create account') }}{% endif %}
+      {% endif %}
+    </nav>
+  </header>
+
+  <main id="main">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="notice{% if category == 'error' %} error{% endif %}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <p>Made by the <a href="https://www.getmangos.eu">MaNGOS</a> team.
+    Contribute to <a href="https://github.com/i-am-fyre/BasicCMS">BasicCMS</a>.</p>
+  </footer>
+</body>
+</html>

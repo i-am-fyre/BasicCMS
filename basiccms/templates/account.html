@@ -1,0 +1,33 @@
+{% extends 'layout.html' %}
+{% from '_parts.html' import character_lists %}
+
+{% block title %}My account{% endblock %}
+
+{% block content %}
+<div class="page">
+  <h1>{{ me.username }}</h1>
+  <dl class="facts">
+    <div><dt>Expansion</dt><dd>{{ expansion_names.get(me.expansion, 'Unknown') }}</dd></div>
+    <div><dt>Joined</dt><dd>{{ me.joindate | date }}</dd></div>
+    {% if me.gmlevel %}<div><dt>Rank</dt><dd>{{ level_names.get(me.gmlevel, me.gmlevel) }}</dd></div>{% endif %}
+  </dl>
+
+  <h2>Characters</h2>
+  {{ character_lists(realms) }}
+
+  <h2 id="password">Change password</h2>
+  <form class="panel" action="{{ url_for('site.change_password') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="username" value="{{ me.username }}" autocomplete="username">
+    <label for="old_password">Current password</label>
+    <input id="old_password" name="old_password" type="password" autocomplete="current-password" required>
+    <label for="new_password">New password</label>
+    <input id="new_password" name="new_password" type="password" autocomplete="new-password"
+      minlength="{{ limits.PASSWORD_MIN }}" maxlength="{{ limits.PASSWORD_MAX }}" aria-describedby="new-hint" required>
+    <small id="new-hint">{{ limits.PASSWORD_MIN }} to {{ limits.PASSWORD_MAX }} characters.</small>
+    <label for="new_password_again">New password again</label>
+    <input id="new_password_again" name="new_password_again" type="password" autocomplete="new-password" maxlength="{{ limits.PASSWORD_MAX }}" required>
+    <button class="button">Change password</button>
+  </form>
+</div>
+{% endblock %}

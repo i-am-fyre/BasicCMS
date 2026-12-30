@@ -1,0 +1,93 @@
+{% extends 'layout.html' %}
+{% from '_parts.html' import character_lists %}
+
+{% block title %}{{ target.username }}{% endblock %}
+
+{% macro action(endpoint) %}
+<form class="panel" action="{{ url_for(endpoint, account_id=target.id) }}" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ caller() }}
+</form>
+{% endmacro %}
+
+{% block content %}
+<div class="page">
+  <p><a href="{{ url_for('admin.dashboard') }}">All accounts</a></p>
+  <h1>{{ target.username }}</h1>
+  {% if ban %}
+  <p class="notice error">Banned by {{ ban.bannedby }}
+    {% if ban.bandate == ban.unbandate %}permanently{% else %}until {{ ban.unbandate | date }}{% endif %}: {{ ban.banreason }}</p>
+  {% endif %}
+  <dl class="facts">
+    <div><dt>Id</dt><dd>{{ target.id }}</dd></div>
+    <div><dt>Rank</dt><dd>{{ level_names.get(target.gmlevel, target.gmlevel) }}</dd></div>
+    <div><dt>Expansion</dt><dd>{{ expansion_names.get(target.expansion, target.expansion) }}</dd></div>
+    <div><dt>Joined</dt><dd>{{ target.joindate | date }}</dd></div>
+    <div><dt>Last login</dt><dd>{{ 'Never' if target.last_ip == '0.0.0.0' else target.last_login | date }}</dd></div>
+    <div><dt>Last IP</dt><dd>{{ target.last_ip }}</dd></div>
+  </dl>
+
+  <h2>Manage</h2>
+  {% if can_manage %}
+  <div class="panels">
+    {% if ban %}
+    {% call action('admin.unban') %}
+    <h3>Lift the ban</h3>
+    <p>The player can log in again at once.</p>
+    <button class="button">Lift ban</button>
+    {% endcall %}
+    {% else %}
+    {% call action('admin.ban') %}
+    <h3>Ban</h3>
+    <label for="hours">Length</label>
+    <select id="hours" name="hours">
+      {% for hours, name in ban_hours.items() %}<option value="{{ hours }}">{{ name }}</option>{% endfor %}
+    </select>
+    <label for="reason">Reason</label>
+    <input id="reason" name="reason" maxlength="255" required>
+    <button class="button danger">Ban account</button>
+    {% endcall %}
+    {% endif %}
+    {% call action('admin.reset_password') %}
+    <h3>Reset password</h3>
+    <label for="new_password">New password</label>
+    <input id="new_password" name="new_password" type="password" autocomplete="new-password" minlength="{{ limits.PASSWORD_MIN }}" maxlength="{{ limits.PASSWORD_MAX }}" required>
+    <button class="button">Reset password</button>
+    {% endcall %}
+    {% call action('admin.set_expansion') %}
+    <h3>Expansion</h3>
+    <label for="expansion">Expansion</label>
+    <select id="expansion" name="expansion">
+      {% for id, name in expansions.items() %}<option value="{{ id }}"{% if id == target.expansion %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+    <button class="button">Save expansion</button>
+    {% endcall %}
+  </div>
+  {% else %}
+  <p class="empty">You can only manage accounts with a lower rank than yours.</p>
+  {% endif %}
+
+  <h2>Characters</h2>
+  {{ character_lists(realms) }}
+
+  {% if bans %}
+  <h2>Ban history</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>From</th><th>Until</th><th>By</th><th>Reason</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for b in bans %}
+      <tr>
+        <td>{{ b.bandate | date }}</td>
+        <td>{{ 'Permanent' if b.bandate == b.unbandate else b.unbandate | date }}</td>
+        <td>{{ b.bannedby }}</td>
+        <td>{{ b.banreason }}</td>
+        <td>{{ 'In force' if b.in_force else 'Over' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+-- The login database tables the site uses, as in the MaNGOS database repos
+-- (Realm/Setup/realmdLoadDB.sql).
+CREATE TABLE `account` (
+  `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `username` VARCHAR(32) NOT NULL DEFAULT '',
+  `sha_pass_hash` VARCHAR(40) NOT NULL DEFAULT '',
+  `gmlevel` TINYINT(3) UNSIGNED NOT NULL DEFAULT 0,
+  `sessionkey` LONGTEXT DEFAULT NULL,
+  `v` LONGTEXT DEFAULT NULL,
+  `s` LONGTEXT DEFAULT NULL,
+  `email` TEXT DEFAULT NULL,
+  `joindate` TIMESTAMP NULL DEFAULT NULL,
+  `last_ip` VARCHAR(30) NOT NULL DEFAULT '0.0.0.0',
+  `failed_logins` INT(11) UNSIGNED NOT NULL DEFAULT 0,
+  `locked` TINYINT(3) UNSIGNED NOT NULL DEFAULT 0,
+  `last_login` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+  `active_realm_id` INT(11) UNSIGNED NOT NULL DEFAULT 0,
+  `expansion` TINYINT(3) UNSIGNED NOT NULL DEFAULT 0,
+  `mutetime` BIGINT(40) UNSIGNED NOT NULL DEFAULT 0,
+  `locale` TINYINT(3) UNSIGNED NOT NULL DEFAULT 0,
+  `os` VARCHAR(3) DEFAULT '',
+  `playerBot` BIT(1) NOT NULL DEFAULT b'0',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `account_banned` (
+  `id` INT(11) UNSIGNED NOT NULL,
+  `bandate` BIGINT(40) NOT NULL DEFAULT 0,
+  `unbandate` BIGINT(40) NOT NULL DEFAULT 0,
+  `bannedby` VARCHAR(50) NOT NULL,
+  `banreason` VARCHAR(255) NOT NULL,
+  `active` TINYINT(4) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`, `bandate`),
+  FOREIGN KEY (`id`) REFERENCES `account` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `realmlist` (
+  `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(32) NOT NULL DEFAULT '',
+  `address` VARCHAR(32) NOT NULL DEFAULT '127.0.0.1',
+  `localAddress` VARCHAR(255) NOT NULL DEFAULT '127.0.0.1',
+  `port` INT(11) NOT NULL DEFAULT 8085,
+  `realmbuilds` VARCHAR(64) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `realmcharacters` (
+  `realmid` INT(11) UNSIGNED NOT NULL,
+  `acctid` INT(11) UNSIGNED NOT NULL,
+  `numchars` TINYINT(3) UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`realmid`, `acctid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `uptime` (
+  `realmid` INT(11) UNSIGNED NOT NULL,
+  `starttime` BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+  `startstring` VARCHAR(64) NOT NULL DEFAULT '',
+  `uptime` BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+  `maxplayers` SMALLINT(5) UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`realmid`, `starttime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
