@@ -1,0 +1,58 @@
+{% macro realm_table(realms) %}
+{% if realms %}
+<div class="scroll">
+<table class="realms">
+  <thead><tr><th>Realm</th><th>Status</th><th class="num">Players</th><th class="num">Uptime</th></tr></thead>
+  <tbody>
+  {% for realm in realms %}
+    <tr>
+      <th scope="row">{{ realm.name }}{% if realm.expansion %}<small>{{ realm.expansion }}</small>{% endif %}</th>
+      <td><span class="state {{ 'up' if realm.up else 'down' }}">{{ 'Online' if realm.up else 'Offline' }}</span></td>
+      <td class="num">{{ realm.players if realm.players is not none else '–' }}</td>
+      <td class="num">{{ realm.uptime | duration if realm.uptime else '–' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">No realms have been set up yet.</p>
+{% endif %}
+{% endmacro %}
+
+{% macro character_lists(realms) %}
+{% for entry in realms %}
+<section class="realm-characters">
+  <h3>{{ entry.realm.name }}</h3>
+  {% if entry.characters is none %}
+  <p class="empty">This realm's characters can't be shown right now.</p>
+  {% elif not entry.characters %}
+  <p class="empty">No characters here yet.</p>
+  {% else %}
+  <ul class="characters">
+    {% for c in entry.characters %}
+    <li class="{{ c.faction }}">
+      <div class="portrait">
+        {% if c.race_image %}<img src="{{ url_for('static', filename=c.race_image) }}" alt="" width="56" height="56">{% endif %}
+        {% if c.class_image %}<img class="class" src="{{ url_for('static', filename=c.class_image) }}" alt="" width="28" height="28">{% endif %}
+      </div>
+      <div class="who">
+        <strong>{{ c.name }}</strong>{% if c.online %} <span class="state up">In game</span>{% endif %}
+        <span>Level {{ c.level }} {{ c.race_name }} {{ c.class_name }}</span>
+        {% if c.guild %}<span class="guild">{{ c.guild_rank or 'Member' }} of &lt;{{ c.guild }}&gt;</span>{% endif %}
+      </div>
+      <dl>
+        <div><dt>Location</dt><dd>{{ c.zone_name }}</dd></div>
+        <div><dt>Played</dt><dd>{{ c.totaltime | duration }}</dd></div>
+        <div><dt>Money</dt><dd>{{ '{:,}'.format(c.money // 10000) }}g {{ c.money // 100 % 100 }}s {{ c.money % 100 }}c</dd></div>
+        <div><dt>Last seen</dt><dd>{{ 'Now' if c.online else c.logout_time | date }}</dd></div>
+      </dl>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% else %}
+<p class="empty">No realms have been set up yet.</p>
+{% endfor %}
+{% endmacro %}

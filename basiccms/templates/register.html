@@ -1,0 +1,30 @@
+{% extends 'layout.html' %}
+
+{% block title %}Create account{% endblock %}
+{% block body_class %}gate scene-2{% endblock %}
+
+{% block content %}
+<form class="panel" method="post">
+  <h1>Create account</h1>
+  <p>One account works on this site and in the game.</p>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="username">Account name</label>
+  <input id="username" name="username" value="{{ username }}" autocomplete="username"
+    minlength="{{ limits.NAME_MIN }}" maxlength="{{ limits.NAME_MAX }}" pattern="[A-Za-z0-9]+" aria-describedby="username-hint" required>
+  <small id="username-hint">{{ limits.NAME_MIN }} to {{ limits.NAME_MAX }} letters and numbers.</small>
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="new-password"
+    minlength="{{ limits.PASSWORD_MIN }}" maxlength="{{ limits.PASSWORD_MAX }}" aria-describedby="password-hint" required>
+  <small id="password-hint">{{ limits.PASSWORD_MIN }} to {{ limits.PASSWORD_MAX }} characters. The game ignores upper and lower case, so don't reuse a password from elsewhere.</small>
+  <label for="password_again">Password again</label>
+  <input id="password_again" name="password_again" type="password" autocomplete="new-password" maxlength="{{ limits.PASSWORD_MAX }}" required>
+  <label for="expansion">Expansion</label>
+  <select id="expansion" name="expansion">
+    {% for id, name in expansions.items() %}
+    <option value="{{ id }}"{% if id == expansion %} selected{% endif %}>{{ name }}</option>
+    {% endfor %}
+  </select>
+  <button class="button">Create account</button>
+  <p>Have an account? <a href="{{ url_for('site.login') }}">Log in</a></p>
+</form>
+{% endblock %}

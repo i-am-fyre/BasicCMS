@@ -1,0 +1,41 @@
+{% extends 'layout.html' %}
+{% from '_parts.html' import realm_table %}
+
+{% block title %}Welcome{% endblock %}
+{% block body_class %}home scene-{{ scene }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>{{ site.site_name }}</h1>
+  {% if site.tagline %}<p>{{ site.tagline }}</p>{% endif %}
+  <div class="actions">
+    {% if me %}
+    <a class="button" href="{{ url_for('site.account') }}">See your characters</a>
+    {% elif site.registration %}
+    <a class="button" href="{{ url_for('site.register') }}">Create account</a>
+    {% else %}
+    <a class="button" href="{{ url_for('site.login') }}">Log in</a>
+    {% endif %}
+    {% if site.discord %}<a class="button quiet" href="{{ site.discord }}">Join our Discord</a>{% endif %}
+  </div>
+</section>
+
+<div class="page columns">
+  <section>
+    <h2>Realms</h2>
+    {{ realm_table(realms) }}
+  </section>
+  {% if site.realmlist %}
+  <section>
+    <h2>How to connect</h2>
+    <ol class="steps">
+      {% if site.registration %}<li>Create an account on this site.</li>{% endif %}
+      <li>Find <code>realmlist.wtf</code> in your game folder, or in a language folder inside <code>Data</code>, and set it to:
+        <pre>set realmlist {{ site.realmlist }}</pre>
+        {% if 4 in site.expansions %}<small>For Mists of Pandaria, change the realmlist line in <code>WTF\Config.wtf</code> to <code>SET realmlist "{{ site.realmlist }}"</code>.</small>{% endif %}</li>
+      <li>Start the game with <code>Wow.exe</code>, not the launcher, and log in.</li>
+    </ol>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

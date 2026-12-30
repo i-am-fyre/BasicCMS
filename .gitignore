@@ -1,2 +1,9 @@
-.venv
-__pycache__
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Local settings: these hold your database password and session key
+config.ini
+.secret_key

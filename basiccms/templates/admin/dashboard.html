@@ -1,0 +1,51 @@
+{% extends 'layout.html' %}
+{% from '_parts.html' import realm_table %}
+
+{% block title %}Admin{% endblock %}
+
+{% block content %}
+<div class="page">
+  <h1>Admin</h1>
+  <dl class="facts">
+    <div><dt>Accounts</dt><dd>{{ '{:,}'.format(stats.accounts) }}</dd></div>
+    <div><dt>New in 7 days</dt><dd>{{ '{:,}'.format(stats.new_accounts) }}</dd></div>
+    <div><dt>Banned</dt><dd>{{ '{:,}'.format(stats.banned) }}</dd></div>
+  </dl>
+
+  <h2>Realms</h2>
+  {{ realm_table(realms) }}
+
+  <h2>Accounts</h2>
+  <form class="search" role="search">
+    <label for="q">Account name</label>
+    <input id="q" name="q" type="search" value="{{ q }}" maxlength="32">
+    <button class="button">Search</button>
+  </form>
+  {% if accounts %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Name</th><th>Rank</th><th>Expansion</th><th>Joined</th><th>Last login</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for a in accounts %}
+      <tr>
+        <th scope="row"><a href="{{ url_for('admin.account', account_id=a.id) }}">{{ a.username }}</a></th>
+        <td>{{ level_names.get(a.gmlevel, a.gmlevel) }}</td>
+        <td>{{ expansion_names.get(a.expansion, a.expansion) }}</td>
+        <td>{{ a.joindate | date }}</td>
+        <td>{{ 'Never' if a.last_ip == '0.0.0.0' else a.last_login | date }}</td>
+        <td>{% if a.banned %}<span class="state down">Banned</span>{% else %}Active{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <nav class="pages" aria-label="Account pages">
+    {% if page > 1 %}<a href="{{ url_for('admin.dashboard', q=q or none, page=page - 1) }}">Newer</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}, {{ '{:,}'.format(total) }} accounts</span>
+    {% if page < pages %}<a href="{{ url_for('admin.dashboard', q=q or none, page=page + 1) }}">Older</a>{% endif %}
+  </nav>
+  {% else %}
+  <p class="empty">No accounts match.</p>
+  {% endif %}
+</div>
+{% endblock %}
